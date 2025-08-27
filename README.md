@@ -22,10 +22,15 @@
 - after connecting with the db, in the server.ts file, comment out the existing mock-up code in api.ts file
 - make sure installing cors and axios libraires as they are essential
 - now test with different scenarios on the UI, it should hit http://localhost:3001/api/* 
- - get all users
- - create a new user
- - delete a user
- - edit existing user's data
+   - get all users
+   - create a new user
+   - delete a user
+   - edit existing user's data
 
 # Features implemented and design decisions
-- Yet to do...
+- QR code
+   - Install required library by running the command npm install qrcode.react
+   - Update the existing code by adding new html to create a QR code button in the profile cards
+   - This button will open a modal that contains a QR code
+   - When scanned, this QR code has a JSON of users details
+   - Also, this QR can be downloaded with name ${user.fullName}-profile-qr.png

@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { User } from '../lib/types';
-import { Edit, Trash2, Mail, Phone, MapPin, Calendar, User as UserIcon } from 'lucide-react';
+import { Edit, Trash2, Mail, Phone, MapPin, Calendar, User as UserIcon, QrCode } from 'lucide-react';
+import { QRCodeCanvas } from 'qrcode.react';
 
 interface UserProfileCardProps {
   user: User;
@@ -13,6 +14,7 @@ const UserProfileCard: React.FC<UserProfileCardProps> = ({
   onEdit,
   onDelete
 }) => {
+  const [showQR, setShowQR] = useState(false);
   const formatDate = (dateString?: string): string => {
     if (!dateString) return '';
     
@@ -49,6 +51,21 @@ const UserProfileCard: React.FC<UserProfileCardProps> = ({
 
   const age = calculateAge(user.dateOfBirth);
 
+  const handleDownloadQR = () => {
+    const canvas = document.getElementById(`qr-${user.id}`) as HTMLCanvasElement;
+    if (canvas) {
+      const pngUrl = canvas
+        .toDataURL("image/png")
+        .replace("image/png", "image/octet-stream");
+      const downloadLink = document.createElement("a");
+      downloadLink.href = pngUrl;
+      downloadLink.download = `${user.fullName}-profile-qr.png`;
+      document.body.appendChild(downloadLink);
+      downloadLink.click();
+      document.body.removeChild(downloadLink);
+    }
+  };
+
   return (
     <div className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden group">
       {/* Header Section */}
@@ -82,7 +99,14 @@ const UserProfileCard: React.FC<UserProfileCardProps> = ({
             title="Delete profile"
           >
             <Trash2 className="w-4 h-4" />
-          </button>
+            </button>
+            <button
+              onClick={() => setShowQR(true)}
+              className="bg-white bg-opacity-20 backdrop-blur-sm text-white p-2 rounded-lg hover:bg-green-500 hover:bg-opacity-100 transition-all"
+              title="Generate QR"
+            >
+              <QrCode className="w-4 h-4" />
+            </button>
         </div>
       </div>
 
@@ -141,6 +165,36 @@ const UserProfileCard: React.FC<UserProfileCardProps> = ({
             <p className="text-sm text-gray-600 leading-relaxed line-clamp-3">
               {user.bio}
             </p>
+          </div>
+        )}
+
+        {/* QR Modal */}
+        {showQR && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div className="bg-white rounded-lg p-6 shadow-lg relative max-w-sm w-full">
+              <button
+                onClick={() => setShowQR(false)}
+                className="absolute top-2 right-2 text-gray-500 hover:text-gray-700"
+              >
+                ✕
+              </button>
+              <h2 className="text-lg font-bold mb-4">QR Code for {user.fullName}</h2>
+              <div className="flex justify-center mb-4">
+                <QRCodeCanvas
+                  id={`qr-${user.id}`}
+                  value={JSON.stringify(user)}
+                  size={200}
+                  level={"H"}
+                  includeMargin={true}
+                />
+              </div>
+              <button
+                onClick={handleDownloadQR}
+                className="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition"
+              >
+                Download QR Code
+              </button>
+            </div>
           </div>
         )}
 
